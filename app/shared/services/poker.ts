@@ -1,4 +1,4 @@
-import { LiveTable, ForbiddenError, NotFoundError, session, sql } from "@elements/app";
+import { LiveTable, ForbiddenError, NotFoundError, session, sql, db } from "@elements/app";
 
 export interface Room {
   id: string;
@@ -70,24 +70,24 @@ export let stories = new LiveTable<Story>({
 });
 
 export let votes = new LiveTable<Vote>({
-  select: ({ roomId }) => sql<Vote>(`
+  select: ({ roomId }) => sql`
     select id, createdAt, roomId, storyId, userId, round,
            case when revealed then card end as card,
            revealed
       from votes
      where roomId = ${roomId}
-  `),
+  `,
   insert: readOnly,
   update: readOnly,
   delete: readOnly,
 });
 
 export function findRoomByCode(code: string): Room {
-  let room = sql<Room>(`
+  let room = db.query<Room>`
     select id, createdAt, code, name, facilitatorId, currentStoryId
       from rooms
      where code = ${code}
-  `).first();
+  `.first();
 
   if (!room) {
     throw new NotFoundError("That room does not exist.");
@@ -97,7 +97,7 @@ export function findRoomByCode(code: string): Room {
 }
 
 export function isParticipant(roomId: string, userId: string): boolean {
-  return !sql(`select 1 from participants where roomId = ${roomId} and userId = ${userId}`).empty();
+  return !db.query`select 1 from participants where roomId = ${roomId} and userId = ${userId}`.empty();
 }
 
 /** The caller's user id, once their seat in the room is confirmed. */
@@ -115,7 +115,7 @@ export function requireParticipant(roomId: string): string {
 export function requireFacilitator(roomId: string): string {
   let userId = requireParticipant(roomId);
 
-  let room = sql<{ facilitatorId: string }>(`select facilitatorId from rooms where id = ${roomId}`).firstOrThrow("room not found");
+  let room = db.query<{ facilitatorId: string }>`select facilitatorId from rooms where id = ${roomId}`.firstOrThrow("room not found");
   if (room.facilitatorId !== userId) {
     throw new ForbiddenError("Only the facilitator can do that.");
   }

@@ -1,11 +1,11 @@
-import { Request, Response, sql, session } from "@elements/app";
+import { Request, Response, session, db } from "@elements/app";
 import html, { RoomLink } from "./template";
 
 export default function route(req: Request, res: Response) {
   let myRooms: RoomLink[] = [];
 
   if (session.isLoggedIn()) {
-    myRooms = sql<RoomLink>(`
+    myRooms = db.query<RoomLink>`
       select r.id, r.code, r.name,
              (select count(*)::int from participants x where x.roomId = r.id) as people,
              (r.facilitatorId = ${session.getOrThrow("userId")}) as facilitating
@@ -13,17 +13,17 @@ export default function route(req: Request, res: Response) {
         join participants p on p.roomId = r.id
        where p.userId = ${session.getOrThrow("userId")}
        order by p.createdAt desc
-    `).all();
+    `.all();
   }
 
   // The seeded room, so a first visit has a table already mid-sprint to try.
-  let demo = sql<RoomLink>(`
+  let demo = db.query<RoomLink>`
     select r.id, r.code, r.name,
            (select count(*)::int from participants x where x.roomId = r.id) as people,
            false as facilitating
       from rooms r
      where r.code = 'sprint42'
-  `).first() ?? null;
+  `.first() ?? null;
 
   if (demo && myRooms.some((r) => r.id === demo!.id)) {
     demo = null;

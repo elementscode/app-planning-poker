@@ -1,4 +1,4 @@
-import { sql, tx, ValidationError, FieldErrors } from "@elements/app";
+import { ValidationError, FieldErrors, db } from "@elements/app";
 import { DECK, POINTS, summarize } from "#app/shared/deck";
 import { requireFacilitator, requireParticipant, Story } from "#app/shared/services/poker";
 
@@ -14,12 +14,12 @@ interface Current {
 }
 
 function currentStory(roomId: string): Current | undefined {
-  return sql<Current>(`
+  return db.query<Current>`
     select s.id, s.status, s.round
       from rooms r
       join stories s on s.id = r.currentStoryId
      where r.id = ${roomId}
-  `).first();
+  `.first();
 }
 
 function normalizeUrl(raw: string): string {
@@ -50,12 +50,12 @@ export function addStory(roomId: string, form: StoryForm) {
 
   let url = normalizeUrl(form.url);
 
-  tx(() => {
-    let story = sql<{ id: string }>(`
+  db.tx(() => {
+    let story = db.query<{ id: string }>`
       insert into stories (roomId, title, url)
            values (${roomId}, ${title}, ${url})
         returning id
-    `).firstOrThrow();
+    `.firstOrThrow();
 
     // An idle table starts on the first story it is given.
     if (!currentStory(roomId)) {
@@ -65,7 +65,7 @@ export function addStory(roomId: string, form: StoryForm) {
 }
 
 function startVoting(roomId: string, storyId: string) {
-  sql(`
+  db.query`
     update stories
        set status = 'voting',
            round = round + 1,
@@ -75,17 +75,17 @@ function startVoting(roomId: string, storyId: string) {
            estimatedAt = null
      where id = ${storyId}
        and roomId = ${roomId}
-  `);
+  `;
 
-  sql(`update rooms set currentStoryId = ${storyId} where id = ${roomId}`);
+  db.query`update rooms set currentStoryId = ${storyId} where id = ${roomId}`;
 }
 
 /** @rpc */
 export function startStory(roomId: string, storyId: string) {
   requireFacilitator(roomId);
 
-  tx(() => {
-    sql(`select id from stories where id = ${storyId} and roomId = ${roomId}`).firstOrThrow("That story is not in this room.");
+  db.tx(() => {
+    db.query`select id from stories where id = ${storyId} and roomId = ${roomId}`.firstOrThrow("That story is not in this room.");
 
     let current = currentStory(roomId);
     if (current?.id === storyId) {
@@ -94,8 +94,8 @@ export function startStory(roomId: string, storyId: string) {
 
     // A story left mid-vote goes back in the queue with its cards cleared.
     if (current && current.status !== "estimated") {
-      sql(`delete from votes where storyId = ${current.id} and round = ${current.round}`);
-      sql(`update stories set status = 'pending' where id = ${current.id}`);
+      db.query`delete from votes where storyId = ${current.id} and round = ${current.round}`;
+      db.query`update stories set status = 'pending' where id = ${current.id}`;
     }
 
     startVoting(roomId, storyId);
@@ -110,7 +110,7 @@ export function removeStory(roomId: string, storyId: string) {
     throw new ValidationError("Move to another story before removing this one.");
   }
 
-  sql(`delete from stories where id = ${storyId} and roomId = ${roomId}`);
+  db.query`delete from stories where id = ${storyId} and roomId = ${roomId}`;
 }
 
 /** Pick a card, or pass null to take yours back. @rpc */
@@ -127,34 +127,34 @@ export function castVote(roomId: string, storyId: string, card: string | null) {
   }
 
   if (card === null) {
-    sql(`delete from votes where storyId = ${storyId} and userId = ${userId} and round = ${current.round}`);
+    db.query`delete from votes where storyId = ${storyId} and userId = ${userId} and round = ${current.round}`;
     return;
   }
 
-  sql(`
+  db.query`
     insert into votes (roomId, storyId, userId, round, card)
          values (${roomId}, ${storyId}, ${userId}, ${current.round}, ${card})
     on conflict (storyId, userId, round) do update set card = excluded.card
-  `);
+  `;
 }
 
 /** @rpc */
 export function reveal(roomId: string) {
   requireFacilitator(roomId);
 
-  tx(() => {
+  db.tx(() => {
     let current = currentStory(roomId);
     if (!current || current.status !== "voting") {
       throw new ValidationError("There is nothing to reveal.");
     }
 
-    let cast = sql(`select 1 from votes where storyId = ${current.id} and round = ${current.round}`).empty();
+    let cast = db.query`select 1 from votes where storyId = ${current.id} and round = ${current.round}`.empty();
     if (cast) {
       throw new ValidationError("Wait for at least one card.");
     }
 
-    sql(`update votes set revealed = true where storyId = ${current.id} and round = ${current.round}`);
-    sql(`update stories set status = 'revealed' where id = ${current.id}`);
+    db.query`update votes set revealed = true where storyId = ${current.id} and round = ${current.round}`;
+    db.query`update stories set status = 'revealed' where id = ${current.id}`;
   });
 }
 
@@ -162,14 +162,14 @@ export function reveal(roomId: string) {
 export function revote(roomId: string) {
   requireFacilitator(roomId);
 
-  tx(() => {
+  db.tx(() => {
     let current = currentStory(roomId);
     if (!current || current.status === "estimated") {
       throw new ValidationError("There is no vote to restart.");
     }
 
-    sql(`delete from votes where storyId = ${current.id} and round = ${current.round}`);
-    sql(`update stories set status = 'voting', round = round + 1 where id = ${current.id}`);
+    db.query`delete from votes where storyId = ${current.id} and round = ${current.round}`;
+    db.query`update stories set status = 'voting', round = round + 1 where id = ${current.id}`;
   });
 }
 
@@ -181,19 +181,19 @@ export function saveEstimate(roomId: string, estimate: string) {
     throw new ValidationError("Pick a point value for the estimate.");
   }
 
-  tx(() => {
+  db.tx(() => {
     let current = currentStory(roomId);
     if (!current || current.status !== "revealed") {
       throw new ValidationError("Reveal the cards before settling on an estimate.");
     }
 
-    let cards = sql<{ card: string }>(`
+    let cards = db.query<{ card: string }>`
       select card from votes where storyId = ${current.id} and round = ${current.round}
-    `).all().map((v) => v.card);
+    `.all().map((v) => v.card);
 
     let summary = summarize(cards);
 
-    sql(`
+    db.query`
       update stories
          set status = 'estimated',
              estimate = ${estimate},
@@ -201,20 +201,20 @@ export function saveEstimate(roomId: string, estimate: string) {
              voteCount = ${cards.length},
              estimatedAt = now()
        where id = ${current.id}
-    `);
+    `;
 
-    let next = sql<{ id: string }>(`
+    let next = db.query<{ id: string }>`
       select id from stories
        where roomId = ${roomId}
          and status = 'pending'
        order by createdAt, id
        limit 1
-    `).first();
+    `.first();
 
     if (next) {
       startVoting(roomId, next.id);
     } else {
-      sql(`update rooms set currentStoryId = null where id = ${roomId}`);
+      db.query`update rooms set currentStoryId = null where id = ${roomId}`;
     }
   });
 }
@@ -223,7 +223,7 @@ export function saveEstimate(roomId: string, estimate: string) {
 export function claimFacilitator(roomId: string) {
   let userId = requireParticipant(roomId);
 
-  sql(`update rooms set facilitatorId = ${userId} where id = ${roomId}`);
+  db.query`update rooms set facilitatorId = ${userId} where id = ${roomId}`;
 }
 
 export type StoryErrors = FieldErrors<StoryForm>;

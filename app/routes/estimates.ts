@@ -1,4 +1,4 @@
-import { Request, Response, redirect, session, sql } from "@elements/app";
+import { Request, Response, redirect, session, db } from "@elements/app";
 import { findRoomByCode, isParticipant } from "#app/shared/services/poker";
 
 interface Row {
@@ -48,13 +48,13 @@ export default function estimates(req: Request, res: Response) {
     return;
   }
 
-  let rows = sql<Row>(`
+  let rows = db.query<Row>`
     select title, url, estimate, average, voteCount, estimatedAt
       from stories
      where roomId = ${room.id}
        and status = 'estimated'
      order by estimatedAt, id
-  `).all();
+  `.all();
 
   let filename = `${room.name.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() || "room"}-estimates.csv`;
 

@@ -1,4 +1,4 @@
-import { Request, Response, session, sql } from "@elements/app";
+import { Request, Response, session, db } from "@elements/app";
 import { findRoomByCode, isParticipant, participants, rooms, stories, votes } from "#app/shared/services/poker";
 import join from "#app/pages/join";
 import html from "./template";
@@ -12,14 +12,14 @@ export default function route(req: Request, res: Response) {
   }
 
   // Your own card for the story on the table, the one face-down card you may see.
-  let mine = sql<{ storyId: string; round: number; card: string }>(`
+  let mine = db.query<{ storyId: string; round: number; card: string }>`
     select v.storyId, v.round, v.card
       from votes v
       join stories s on s.id = v.storyId and s.round = v.round
      where v.roomId = ${room.id}
        and v.storyId = ${room.currentStoryId}
        and v.userId = ${me}
-  `).first() ?? { storyId: "", round: 0, card: "" };
+  `.first() ?? { storyId: "", round: 0, card: "" };
 
   let host = req.headers.host ?? "localhost";
   let proto = req.headers["x-forwarded-proto"] ?? "http";

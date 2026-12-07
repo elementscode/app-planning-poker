@@ -1,5 +1,5 @@
 import "./style.css";
-import { FieldErrors, redirect, session, sql, tx, ValidationError } from "@elements/app";
+import { FieldErrors, redirect, session, ValidationError, db } from "@elements/app";
 import favicon from "#app/shared/assets/favicons/favicon.svg";
 import { Layout } from "#app/shared/templates/layout";
 import { findRoomByCode } from "#app/shared/services/poker";
@@ -21,24 +21,24 @@ export function joinRoom(code: string, form: JoinForm) {
 
   let room = findRoomByCode(code);
 
-  tx(() => {
+  db.tx(() => {
     let userId = session.get("userId");
 
     // A session can outlive its user row; start a fresh identity rather than fail.
-    if (userId && sql(`select 1 from users where id = ${userId}`).empty()) {
+    if (userId && db.query`select 1 from users where id = ${userId}`.empty()) {
       userId = undefined;
     }
 
     if (!userId) {
-      userId = sql<{ id: string }>(`insert into users (name) values (${name}) returning id`).firstOrThrow().id;
+      userId = db.query<{ id: string }>`insert into users (name) values (${name}) returning id`.firstOrThrow().id;
       session.login({ userId, userName: name });
     }
 
-    sql(`
+    db.query`
       insert into participants (roomId, userId, name)
            values (${room.id}, ${userId}, ${name})
       on conflict (roomId, userId) do nothing
-    `);
+    `;
   });
 }
 
