@@ -1,12 +1,10 @@
 ![Planning poker with live reveals, built by Claude Code on Elements: the Checkout Squad room just after a reveal, with six named cards face up, a 5.7 average, the spread from 3 to 8 and a bar per card.](https://elements.dev/demos/01a0f3db-f5e3-7370-a51d-a7bacb64c509/poster?v=7b0f8e9612e6)
 
-# Planning poker with live reveals, built by Claude Code on Elements
+# Build your own planning poker app
 
-> Sizingdeck is a full-stack app built with Claude Code on Elements.
+This repo is a finished planning poker app, built by Claude Code on Elements. One command runs your own copy. Use the app as it is, or ask Claude Code for the changes you want.
 
-Rooms joined by link with a name, face-down votes, a reveal with the average and spread, and a CSV of estimated stories.
-
-Use this demo as inspiration, or as the starting point for your own app. Your agent creates a new app with this one as the scaffold, and you prompt it to add whatever features you want. The [demo page](https://elements.dev/demos/01a0f3db-f5e3-7370-a51d-a7bacb64c509) has the prompt that built this app.
+Rooms joined by link with a name, face-down votes, a reveal with the average and spread, and a CSV of estimated stories. The [demo page](https://elements.dev/demos/01a0f3db-f5e3-7370-a51d-a7bacb64c509) has the prompt that built this app. The source is MIT licensed.
 
 ## Run it on your machine
 
