@@ -81,7 +81,7 @@ function onJoin(code: string, form: JoinForm): FieldErrors<JoinForm> {
             </div>
 
             <Field label="Your name" errors={errors.name ?? []}>
-              <Input value={form.name} placeholder="Sam" attrs={{ autofocus: true }} />
+              <Input value={form.name} placeholder="Sam" autofocus={true} />
             </Field>
 
             <Button type="submit" variant="primary" block>Join the room</Button>

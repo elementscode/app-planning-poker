@@ -2,7 +2,7 @@ import "./style.css";
 import { LiveView } from "@elements/app";
 import { Alert, AlertAction } from "@elements/ui/alert";
 import { Badge } from "@elements/ui/badge";
-import { Button } from "@elements/ui/button";
+import { Button, ButtonLink } from "@elements/ui/button";
 import { ButtonGroup } from "@elements/ui/button-group";
 import { Card, CardContent } from "@elements/ui/card";
 import { BarChart } from "@elements/ui/chart-bar";
@@ -263,7 +263,7 @@ async function onCopy(url: string, state: { copied: boolean }) {
     <h1>{room.name}</h1>
     <div class="room-meta cluster">
       <ButtonGroup class="room-share" label="Room link">
-        <Input readonly value={shareUrl} size="sm" attrs={{ "aria-label": "Room link" }} onfocus={(e: FocusEvent) => (e.target as HTMLInputElement).select()} />
+        <Input readonly value={shareUrl} size="sm" aria-label="Room link" onfocus={(e: FocusEvent) => (e.target as HTMLInputElement).select()} />
         <Button size="sm" onclick={() => onCopy(shareUrl, share)}>{share.copied ? "Copied" : "Copy link"}</Button>
       </ButtonGroup>
       <Badge e:if={room.facilitatorId === me} variant="accent">You're facilitating</Badge>
@@ -350,7 +350,7 @@ async function onCopy(url: string, state: { copied: boolean }) {
     </ul>
 
     <div class="table-status row" e:if={story?.status === "voting"}>
-      <Progress value={cast.length} max={people.length} size="sm" getValueLabel={(v, max) => `${v} of ${max} voted`} attrs={{ "aria-label": "Votes cast" }} />
+      <Progress value={cast.length} max={people.length} size="sm" getValueLabel={(v, max) => `${v} of ${max} voted`} aria-label="Votes cast" />
       <span>{cast.length} of {people.length} voted</span>
     </div>
   </div>
@@ -429,7 +429,7 @@ async function onCopy(url: string, state: { copied: boolean }) {
           barSize={10}
           label="Cards played"
           class="results-bars"
-          attrs={{ style: `--rows: ${summary.counts.length}` }}
+          style={`--rows: ${summary.counts.length}`}
         />
       </div>
     </div>
@@ -545,7 +545,7 @@ async function onCopy(url: string, state: { copied: boolean }) {
 
       <div class="done-total row" e:if={done.length > 0}>
         <span><strong>{done.reduce((sum, s) => sum + Number(s.estimate ?? 0), 0)}</strong> points across {done.length} {done.length === 1 ? "story" : "stories"}</span>
-        <Button size="sm" href={`/r/${room.code}/estimates.csv`} attrs={{ download: true }}>Export CSV</Button>
+        <ButtonLink size="sm" href={`/r/${room.code}/estimates.csv`} download="">Export CSV</ButtonLink>
       </div>
     </CardContent>
   </Card>
