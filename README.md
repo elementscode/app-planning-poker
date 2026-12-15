@@ -1,89 +1,31 @@
-![Planning poker with live reveals, built by Claude Code on Elements: the Checkout Squad room just after a reveal, with six named cards face up, a 5.7 average, the spread from 3 to 8 and a bar per card.](https://elements.dev/demos/01a0f3db-f5e3-7370-a51d-a7bacb64c509/poster?v=7b0f8e9612e6)
+![Planning Poker: A story on the table with a face-down card for each person and the cards to pick from below.](.github/planning-poker.png)
 
-# Build your own planning poker app
+# Planning Poker
 
-This repo is a finished planning poker app, built by Claude Code on Elements. One command runs your own copy. Use the app as it is, or ask Claude Code for the changes you want.
+An open source planning poker app for a software team, with rooms joined from a link, face-down cards, a reveal with the average and spread, and a CSV of the estimates. Use the planning poker app as it is, or ask an AI agent such as Claude Code for each change your team needs.
 
-Rooms joined by link with a name, face-down votes, a reveal with the average and spread, and a CSV of estimated stories. The [demo page](https://elements.dev/demos/01a0f3db-f5e3-7370-a51d-a7bacb64c509) has the prompt that built this app. The source is MIT licensed.
+**[Run the planning poker app on your machine](https://elements.dev/apps/planning-poker)**
 
-## Run it on your machine
+The app's code is open source and MIT licensed. You pay for the Elements tooling, and a free trial gets you started. Need help? Write to hello@elements.dev.
 
-Use a terminal or VS Code. Both end with your own copy of this app running.
+## Features
 
-### Terminal
+- **Rooms.** A facilitator names a room and shares its link. A teammate opens the link, types a name and joins the table.
+- **Face-down cards.** Each person picks a card from 1 to 21, a question mark or a coffee. The card stays face down, and everyone sees who has voted.
+- **Reveal.** The facilitator turns every card up at once. The room sees each person's card, the average and how far apart the cards are.
+- **Revote.** The facilitator clears the cards and starts another round on the same story when the cards disagree.
+- **Story list.** The facilitator adds stories with a link to the ticket, picks the next one to estimate and saves a final estimate for each.
+- **CSV export.** Each estimated story downloads with its estimate, average and vote count as a CSV file.
 
-Paste this into a terminal. It installs Elements, creates your copy of this app and starts it.
+## Elements
 
-macOS and Linux:
+You continue building the planning poker app with your own AI agent and the Elements tooling.
 
-```bash
-curl -fsSL "https://elements.dev/install?create=sizingdeck&scaffold=demo-sizingdeck" | sh
-```
+Elements is a build server, full stack framework, Postgres database and deployment, engineered as one system. This planning poker app is built with these parts of Elements:
 
-Windows, in PowerShell:
+- **Live tables.** Participants, stories and votes update on every open copy of the room when someone joins, votes or reveals.
+- **Sign-in and sessions.** A teammate who joins with a name gets a session that keeps the same seat at the table.
+- **RPC functions.** The browser calls server functions directly to add a story, cast a vote, reveal the cards and save an estimate.
+- **Migrations.** SQL files define the tables and seed a room with five people and seven stories.
 
-```powershell
-irm "https://elements.dev/install.ps1?create=sizingdeck&scaffold=demo-sizingdeck" | iex
-```
-
-If Elements is already installed:
-
-```bash
-elements create sizingdeck -scaffold=elementscode/demo-sizingdeck
-cd sizingdeck
-elements start
-```
-
-### VS Code
-
-**1. Install Elements.** In VS Code, choose Terminal › New Terminal from the menu, paste the command for your system and press Enter.
-
-macOS and Linux:
-
-```bash
-curl -fsSL https://elements.dev/install | sh
-```
-
-Windows:
-
-```powershell
-irm https://elements.dev/install.ps1 | iex
-```
-
-**2. Create your copy of this app.** Still in VS Code, open the command palette (Shift+Command+P on a Mac, Ctrl+Shift+P on Windows and Linux), type `new app`, select **Elements: New App** and press Enter. Paste this into the name box and press Enter:
-
-```text
-sizingdeck -scaffold=elementscode/demo-sizingdeck
-```
-
-Your copy of this app opens in VS Code with a terminal and Claude Code on the left.
-
-**3. Start your app.** Paste this into that VS Code terminal and press Enter:
-
-```bash
-elements start
-```
-
-Your app opens in VS Code's browser.
-
-The [getting started guide](https://elements.dev/start) shows each step with screenshots. Need help? Write to hello@elements.dev.
-
-## How it's built
-
-Sizingdeck needed rooms anyone can join from a link, cards that stay face down until the reveal, a table everyone sees change as people vote and a CSV of the results. Each of those is a part of Elements, so the agent spent its 18 minutes on the game itself.
-
-- **A live table.** Rooms, participants, stories and votes are LiveTables, one view per room. When someone joins, votes or the facilitator moves to the next story, every open copy of the room updates.
-
-- **Face-down cards.** A card reaches the browser only after the reveal, so everyone sees who has voted while the cards stay face down. The reveal shows the average and the spread.
-
-- **Join with a name.** A teammate opens the link, types a name and is signed in with a session, in the room a moment later.
-
-- **Facilitator controls as function calls.** Adding stories, voting, revoting and saving an estimate call server functions straight from the page with `@rpc`. Each call checks the caller's seat, and another participant can take over as facilitator.
-
-- **Estimates as a download.** The room exports each estimated story with its estimate, average and vote count as a CSV that opens cleanly in a spreadsheet.
-
-- **Data from SQL files.** Migrations define the rooms and seed a demo room with five people and seven stories, four already estimated.
-
-## Why Elements
-
-Elements is an integrated full-stack app framework and a project server. The project server checks the agent's work as it builds: it type-checks the server and browser code, analyzes the program, applies migrations and runs the tests, then reports the results to the agent. A security mistake, such as calling a server-only function from the browser, is a compile error. The agent reads the report and fixes its own mistakes before it tells you a feature is done. The same checks run on every feature you ask for next.
+The build server checks the agent's work as the agent builds: it type checks the server and browser code, applies migrations and reports each error to the agent. A security mistake, such as calling a server-only function from the browser, is a compile error. The agent reads the report and fixes its own mistakes before it tells you a feature is done. The same checks run on every feature you ask for next.

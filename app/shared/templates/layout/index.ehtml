@@ -7,10 +7,10 @@ import { session } from "@elements/app";
       <div class={["page-shell", "topbar-inner", "row", !wide && "is-form"]}>
         <a class="brand row" href="/">
           <svg class="brand-mark" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <rect x="2.5" y="5" width="11" height="15" rx="2" fill="currentColor" opacity="0.35" transform="rotate(-12 8 12.5)"/>
-            <rect x="9.5" y="3.5" width="11" height="15" rx="2" fill="currentColor"/>
+            <rect width="24" height="24" rx="4.5" fill="currentColor"/>
+            <path d="M9.5 6.6 L15.1 12 L9.5 17.4" stroke="#fff" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
           </svg>
-          sizingdeck
+          Planning Poker
         </a>
         <span class="topbar-user" e:if={session.isLoggedIn()}>{session.get("userName")}</span>
       </div>

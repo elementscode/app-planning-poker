@@ -206,8 +206,8 @@ async function onCopy(url: string, state: { copied: boolean }) {
   private notice: Notice = { text: "" },
 )>
   <head>
-    <title>{roomRows.at(0)?.name ?? "Room"} · sizingdeck</title>
-    <meta name="description" content="A planning poker room on sizingdeck.">
+    <title>{roomRows.at(0)?.name ?? "Room"} · Planning Poker</title>
+    <meta name="description" content="A planning poker room in Planning Poker.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>
   <body>

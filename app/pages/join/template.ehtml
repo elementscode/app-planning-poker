@@ -63,7 +63,7 @@ function onJoin(code: string, form: JoinForm): FieldErrors<JoinForm> {
   private errors: FieldErrors<JoinForm> = {},
 )>
   <head>
-    <title>Join {room.name} · sizingdeck</title>
+    <title>Join {room.name} · Planning Poker</title>
     <meta name="description" content={`Join ${room.name} to estimate the sprint.`}>
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>

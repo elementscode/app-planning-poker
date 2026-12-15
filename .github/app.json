@@ -1,0 +1,78 @@
+{
+  "app": "sizingdeck",
+  "slug": "planning-poker",
+  "name": "Planning Poker",
+  "kind": "planning poker app",
+  "lede": "An open source planning poker app for a software team, with rooms joined from a link, face-down cards, a reveal with the average and spread, and a CSV of the estimates. You customize the planning poker app with your AI agent as your team's needs change.",
+  "features": [
+    {
+      "title": "Rooms",
+      "text": "A facilitator names a room and shares its link. A teammate opens the link, types a name and joins the table."
+    },
+    {
+      "title": "Face-down cards",
+      "text": "Each person picks a card from 1 to 21, a question mark or a coffee. The card stays face down, and everyone sees who has voted."
+    },
+    {
+      "title": "Reveal",
+      "text": "The facilitator turns every card up at once. The room sees each person's card, the average and how far apart the cards are."
+    },
+    {
+      "title": "Revote",
+      "text": "The facilitator clears the cards and starts another round on the same story when the cards disagree."
+    },
+    {
+      "title": "Story list",
+      "text": "The facilitator adds stories with a link to the ticket, picks the next one to estimate and saves a final estimate for each."
+    },
+    {
+      "title": "CSV export",
+      "text": "Each estimated story downloads with its estimate, average and vote count as a CSV file."
+    }
+  ],
+  "shots": [
+    {
+      "key": "room",
+      "label": "Room",
+      "text": "A story on the table with a face-down card for each person and the cards to pick from below."
+    },
+    {
+      "key": "reveal",
+      "label": "Reveal",
+      "text": "The same story with every card turned up, the average and the spread between the lowest and highest card."
+    },
+    {
+      "key": "estimates",
+      "label": "Estimates",
+      "text": "The vote counts for each card, the final estimate buttons and the list of estimated stories with their totals."
+    },
+    {
+      "key": "home",
+      "label": "Home",
+      "text": "The page that creates a new room and lists the rooms a person has joined."
+    }
+  ],
+  "requests": [
+    "Add a timer to each vote, and reveal the cards when the time runs out.",
+    "Let the facilitator choose a deck, such as T-shirt sizes or powers of two, when creating a room.",
+    "Post each final estimate as a comment on the ticket in our tracker."
+  ],
+  "parts": [
+    {
+      "title": "Live tables",
+      "text": "Participants, stories and votes update on every open copy of the room when someone joins, votes or reveals."
+    },
+    {
+      "title": "Sign-in and sessions",
+      "text": "A teammate who joins with a name gets a session that keeps the same seat at the table."
+    },
+    {
+      "title": "RPC functions",
+      "text": "The browser calls server functions directly to add a story, cast a vote, reveal the cards and save an estimate."
+    },
+    {
+      "title": "Migrations",
+      "text": "SQL files define the tables and seed a room with five people and seven stories."
+    }
+  ]
+}
